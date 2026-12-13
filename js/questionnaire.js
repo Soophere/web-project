@@ -23,8 +23,8 @@
      using Bootstrap classes and writes the message under the field.
    - The fields are checked while the user types (event "input"), and
      all of them again when the user presses "Send Feedback".
-   - If everything is correct, a Bootstrap modal (pop-up window) shows a
-     thank-you message with a short summary of the answers.
+   - If everything is correct, the form is sent to feedback.php, which
+     saves the answers in MySQL and shows a thank-you page (Part IV).
    ===================================================================== */
 
 
@@ -33,9 +33,9 @@
    [ ] = one of these characters, { } = how many times, ? = optional,
    + = one or more times, \d = a digit (0-9)                           */
 
-// one word = letters only. A-Z, a-z and the Arabic letters (ء-ي)
+// one word = letters only. A-Z, a-z and the Arabic letters (\u0621 to \u064A)
 // the name = one word, then 1 to 3 more words with ONE space before each
-var namePattern = /^[A-Za-zء-ي]{2,}( [A-Za-zء-ي]{2,}){1,3}$/;
+var namePattern = /^[A-Za-z\u0621-\u064A]{2,}( [A-Za-z\u0621-\u064A]{2,}){1,3}$/;
 
 // letters/digits/dots before the @, a domain, a dot, then 2+ letters
 var emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
@@ -103,9 +103,12 @@ function checkDate() {
     if (value == "") {
         return "Please choose the date of your last visit.";
     }
-    var visit = new Date(value);
+    // "T00:00:00" = midnight in OUR time zone (without it the browser uses London time,
+    // and early in the morning in Oman today's date would count as "the future")
+    var visit = new Date(value + "T00:00:00");
     var today = new Date();
-    var first = new Date("2024-01-01");                      // the gym opened in 2024
+    today.setHours(0, 0, 0, 0);                              // today at midnight
+    var first = new Date("2024-01-01T00:00:00");             // the gym opened in 2024
     if (visit > today) {
         return "The date cannot be in the future.";
     }
@@ -125,8 +128,8 @@ function checkRating() {
 }
 
 function checkLiked() {
-    // count how many checkboxes with name="liked" are ticked
-    var ticked = document.querySelectorAll('input[name="liked"]:checked');
+    // count how many checkboxes with name="liked[]" are ticked ([] lets PHP read them as an array)
+    var ticked = document.querySelectorAll('input[name="liked[]"]:checked');
     if (ticked.length == 0) {
         return "Please tick at least one thing you liked.";
     }
@@ -220,10 +223,16 @@ document.getElementById("fbComment").addEventListener("input", function () {
 });
 
 
-/* ---------- 7. Submit: check ALL fields ---------- */
-function sendFeedback(event) {
-    event.preventDefault();                      // we do not reload the page
-
+/* ---------- 7. validateFeedback(): check ALL fields before sending ----------
+   Part IV: this is the second of our two validation functions (the first is
+   validateRegistration() in js/plans.js). It runs when the user presses
+   "Send Feedback":
+     - every field is checked with its own rule (required, patterns,
+       length, range, logical rules like "not in the future")
+     - wrong answers: red message under the field, a red box at the top,
+       and the form is NOT sent
+     - all correct: the form is sent to feedback.php (PHP + MySQL)          */
+function validateFeedback(event) {
     var allOk = true;
     var firstWrong = null;
 
@@ -238,55 +247,18 @@ function sendFeedback(event) {
     }
 
     if (allOk == false) {
+        event.preventDefault();                  // stop: do not send wrong answers to the server
         // scroll to the first wrong field so the user can fix it
         document.getElementById(firstWrong).scrollIntoView({ behavior: "smooth", block: "center" });
         document.getElementById("formError").classList.remove("d-none");   // show the red alert
-        return;
+        return false;
     }
+
     document.getElementById("formError").classList.add("d-none");          // hide the red alert
-
-    // ----- everything is correct: build the summary for the pop-up -----
-    var name = document.getElementById("fbName").value.trim();
-    var rating = Number(document.querySelector('input[name="rating"]:checked').value);
-    var visits = document.getElementById("fbVisits").value;
-    var recommend = document.getElementById("fbRecommend").value;
-
-    // make the list of the ticked checkboxes, e.g. "Trainers, Classes"
-    var ticked = document.querySelectorAll('input[name="liked"]:checked');
-    var likedList = [];
-    for (var j = 0; j < ticked.length; j++) {
-        likedList.push(ticked[j].value);
-    }
-
-    // a different thank-you message depending on the rating (if / else if / else)
-    var reply;
-    if (rating >= 4) {
-        reply = "We are very happy you enjoy Nashaat!";
-    } else if (rating == 3) {
-        reply = "Thank you. We will work to make your visits even better.";
-    } else {
-        reply = "We are sorry. The manager will read your comment and contact you.";
-    }
-
-    // "★" is a full star and "☆" an empty star; repeat() repeats the text
-    var stars = "★".repeat(rating) + "☆".repeat(5 - rating);
-
-    document.getElementById("modalName").textContent = name.split(" ")[0];
-    document.getElementById("modalReply").textContent = reply;
-    document.getElementById("modalStars").textContent = stars;
-    document.getElementById("modalVisits").textContent = visits;
-    document.getElementById("modalLiked").textContent = likedList.join(", ");
-    document.getElementById("modalRecommend").textContent = recommend + " / 10";
-
-    // open the Bootstrap modal with JavaScript
-    var popup = new bootstrap.Modal(document.getElementById("thanksModal"));
-    popup.show();
-
-    // clear the form and the green / red colours
-    clearColours();
-    document.getElementById("feedbackForm").reset();
-    document.getElementById("recommendValue").textContent = "8";
-    document.getElementById("charCount").textContent = "0 / 500";
+    // the phone may have spaces ("9123 4567"): send it without spaces
+    var phone = document.getElementById("fbPhone");
+    phone.value = phone.value.replace(/\s/g, "");
+    return true;                                 // the browser now sends the form to feedback.php
 }
 
 // remove the green and red colours from all fields
@@ -301,7 +273,7 @@ function clearColours() {
 
 
 /* ---------- 8. Connect the form ---------- */
-document.getElementById("feedbackForm").addEventListener("submit", sendFeedback);
+document.getElementById("feedbackForm").addEventListener("submit", validateFeedback);
 document.getElementById("feedbackForm").addEventListener("reset", clearColours);
 
 // the date field cannot go past today: we set its "max" to today's date
