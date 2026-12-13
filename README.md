@@ -4,9 +4,8 @@ COMP3700 Project (Parts III and IV). A website for the Nashaat gym in Al Ansab, 
 styled only with Bootstrap 5, made interactive with our own JavaScript, and
 (Part IV) connected to a MySQL database through PHP.
 
-Website: https://soophere.github.io/web-project/
+Website (static pages on GitHub Pages): https://soophere.github.io/web-project/
 GitHub: https://github.com/hazza-albadi/web-project
-Mirror: https://nashaat-gym.netlify.app/
 
 Team (Section 01):
 - Sulaiman Nasser (144524)
@@ -86,8 +85,8 @@ Double click index.html. It opens in any browser, no server needed.
 
 ## Part IV: Validation, PHP and MySQL
 
-PHP pages need a PHP server (XAMPP or InfinityFree). GitHub Pages and Netlify
-only show the static HTML pages, so the forms will not work there.
+PHP pages need a PHP server (XAMPP or InfinityFree). GitHub Pages
+only shows the static HTML pages, so the forms will not work there.
 
 ### How to run with XAMPP
 

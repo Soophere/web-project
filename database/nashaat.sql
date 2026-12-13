@@ -137,11 +137,11 @@ CREATE TABLE members (
 ) ENGINE=InnoDB;
 
 INSERT INTO members (member_code, full_name, email, phone, date_of_birth, gender, password_hash, plan_id, start_date, interests, notes) VALUES
-('NSH-1001', 'Salim Al Habsi',     'salim.habsi@gmail.com',   '91234567', '1998-04-12', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 1, '2026-11-14', 'hiit, strength', 'I want to lose 5 kg.'),
-('NSH-1002', 'Aisha Al Balushi',   'aisha.balushi@gmail.com', '92345678', '2003-09-30', 'female', '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 5, '2026-09-01', 'yoga, zumba',    NULL),
-('NSH-1003', 'Khalfan Al Rashdi',  'khalfan.r@outlook.com',   '71234567', '1985-01-22', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 4, '2026-01-05', 'strength',       'Knee injury last year.'),
+('NSH-1001', 'Salim Al Habsi',     'salim.habsi@gmail.com',   '91234567', '1998-04-12', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 1, '2026-12-01', 'hiit, strength', 'I want to lose 5 kg.'),
+('NSH-1002', 'Aisha Al Balushi',   'aisha.balushi@gmail.com', '92345678', '2003-09-30', 'female', '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 5, '2026-12-01', 'yoga, zumba',    NULL),
+('NSH-1003', 'Khalfan Al Rashdi',  'khalfan.r@outlook.com',   '71234567', '1985-01-22', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 4, '2026-11-05', 'strength',       'Knee injury last year.'),
 ('NSH-1004', 'Muna Al Siyabi',     'muna.siyabi@gmail.com',   '93456789', '1994-06-08', 'female', '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 3, '2026-07-20', 'yoga',           NULL),
-('NSH-1005', 'Hamed Al Mamari',    'hamed.mamari@yahoo.com',  '94567890', '2001-12-15', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 2, '2026-10-10', 'boxing, hiit',   'Training for a 10 km run.');
+('NSH-1005', 'Hamed Al Mamari',    'hamed.mamari@yahoo.com',  '94567890', '2001-12-15', 'male',   '$2y$10$OwoVYTX7zEP7G6GdEjUcw.fq.C/C8mCi7/aeKfn14b//aPsaNPkAa', 2, '2026-11-10', 'boxing, hiit',   'Training for a 10 km run.');
 
 
 -- ---------------------------------------------------------------------
